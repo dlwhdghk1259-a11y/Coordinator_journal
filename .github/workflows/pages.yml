@@ -25,6 +25,17 @@ jobs:
           mkdir _site
           cp unpacked/index.html unpacked/style.css unpacked/app.mjs unpacked/core.mjs unpacked/.nojekyll _site/
           cp -r unpacked/vendor unpacked/assets _site/
+      - name: 입력 화면 개선
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('_site/style.css')
+          p.write_text(p.read_text()+'''\ninput,select{border:2px solid #a5b2c4}.settings{grid-template-columns:260px 240px}.mentor-grid,.file-list,.table-wrap,.category,.notice,dialog,.detail-body{border-color:#aebbcf}.mentor-card{border-color:#bcc8d8}.dropzone{border-color:#8da2bd}@media(max-width:720px){.settings{grid-template-columns:minmax(0,240px) 180px;gap:12px}}@media(max-width:440px){.settings{grid-template-columns:1fr}.settings label{max-width:260px}}''')
+          p=Path('_site/app.mjs')
+          p.write_text(p.read_text().replace(r'split(/[,，\n]/)',r'split(/[,，\s]+/)'))
+          p=Path('_site/index.html')
+          p.write_text(p.read_text().replace('여러 명은 쉼표로 구분','여러 명은 쉼표 또는 띄어쓰기로 구분'))
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
